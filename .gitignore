@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.zip
+.env*
+/local/
+/dist/
+**/结果/
+**/本机演练回执*.json
+**/测试反馈_*.md
+**/提交交接单_*.md

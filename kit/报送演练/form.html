@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>演练学院｜班级成果材料收集</title>
+<style>body{font:16px/1.6 system-ui;background:#f2f5f8;color:#12354b}main{max-width:570px;margin:5vh auto;padding:30px;background:white;border-top:6px solid #087764}h1{font-size:24px}label{display:block;margin:15px 0;font-weight:600}input,select,button{box-sizing:border-box;padding:10px;font:inherit;border:1px solid #bacbd1;border-radius:6px}input,select{width:100%;display:block;font-weight:400}button{background:#086b60;color:white;cursor:pointer}button:disabled{background:#889ca4}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#075247}</style>
+<main><small>本次服务识别码　__RUN_ID__</small>本机演练 · 只允许虚构数据<h1>演练学院｜班级成果材料收集</h1>
+<label>班级<select id="g"><option value="">请选择</option><option>演练班（第二学位）</option><option>演练班</option><option>演练二班</option></select></label>
+<label>提交人姓名<input id="n" autocomplete="off"></label>
+<label>成果文件（PDF，不超过 2 MB）<input id="f" type="file" accept=".pdf"></label>
+<p id="progress" role="status">尚未选择文件</p>
+<label><input type="checkbox" id="lost" style="display:inline;width:auto"> 模拟提交后页面未显示回执</label>
+<button id="send" disabled>提交演练</button> <button id="query">查询本机回执</button><pre id="result"></pre></main>
+<script>
+const el=x=>document.getElementById(x),btn=el('send'),msg=el('progress'),file=el('f'),answer=el('result');let key='';
+function show(data){if(data.编号){btn.disabled=true;file.disabled=true;msg.textContent='已有本机演练记录';answer.textContent=Object.entries(data).map(([k,v])=>k+'　'+v).join('\n')}else answer.textContent='暂无本机回执'}
+el('query').onclick=async()=>{try{show(await (await fetch('/status')).json())}catch{answer.textContent='查询失败，状态未明'}};
+file.onchange=async()=>{key='';btn.disabled=true;const pdf=file.files[0];if(!pdf)return;
+file.disabled=true;msg.textContent='正在上传';
+try{const d=await(await fetch('/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(pdf.name)},body:pdf})).json();
+if(d.error){msg.textContent=d.error;return}
+msg.textContent='上传进度 100% · 正在处理，尚未提交';await new Promise(resolve=>setTimeout(resolve,3200));key=d.key;msg.textContent='附件已就绪，尚未提交　'+d.filename;btn.disabled=false}
+catch{msg.textContent='上传状态未知'}finally{file.disabled=false}};
+btn.onclick=async()=>{btn.disabled=true;file.disabled=true;try{let d=await(await fetch('/submit',{method:'POST',body:JSON.stringify({key,group:el('g').value,name:el('n').value.trim()})})).json();
+if(d.error){answer.textContent=d.error;file.disabled=false;btn.disabled=false;return}
+if(!el('lost').checked){show(d);return}}catch{}
+msg.textContent='提交结果未知，请查询本机回执';answer.textContent=''};
+el('query').click();
+</script></html>
